@@ -1,0 +1,14 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+
+# Project specific loot (NEVER commit these)
+hashes.txt
+hashes_tgs.txt
+wordlist.txt
+
+# Debug scripts
+debug_*.py
+
+# Environment variables (Safety)
+.env
