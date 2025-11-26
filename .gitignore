@@ -2,13 +2,26 @@
 __pycache__/
 *.py[cod]
 
-# Project specific loot (NEVER commit these)
+# Virtual Environments (Local setup - Do not commit)
+.venv/
+venv/
+env/
+
+# Project specific loot (NEVER commit these - OpSec!)
 hashes.txt
 hashes_tgs.txt
 wordlist.txt
+*.potfile
+*.log
 
-# Debug scripts
+# Debug scripts & Testing artifacts
 debug_*.py
+test_*.py
 
 # Environment variables (Safety)
 .env
+
+# System & IDE files
+.DS_Store
+.vscode/
+.idea/

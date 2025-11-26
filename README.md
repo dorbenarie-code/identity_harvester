@@ -49,6 +49,35 @@ Targets service accounts to support privilege escalation.
 - **Result:**  
   Extracts Kerberos TGS hashes into `hashes_tgs.txt` for offline cracking.
 
+### 3. Privilege Escalation Recon (Domain Admin Hunter)
+
+Targets high-value accounts to prepare for total domain compromise.
+
+- **Discovery Strategy:** Uses a dynamic LDAP approach to resolve the 'Domain Admins' group DN automatically, rather than guessing hardcoded paths.
+- **Robustness:** Implements recursive logic (`memberOf` chain) to find nested admins, while handling various object types (`SearchResultEntry`) and encoding issues (Bytes vs. String) gracefully.
+- **Result:** Identifies potential targets for lateral movement (e.g., finding where an admin is logged in).
+
+---
+
+### 4. Domain Dominance (DCSync Attack) 👑
+
+The "End Game" module. Simulates the behavior of a Domain Controller to extract sensitive data.
+
+- **Technique:** Leverages the **MS-DRSR** (Directory Replication Service Remote) protocol via RPC.
+- **Attack Flow:** Once Admin credentials are secured (Phase 1), this module impersonates a DC and requests the replication of the **krbtgt** account hash.
+- **Impact:** Extracting the `krbtgt` NTLM hash allows the attacker to forge a **Golden Ticket**, granting unlimited, persistent access to the entire domain (Persistence).
+
+---
+
+## ⚙️ Execution Flow (Attack Chain)
+
+The tool operates in two distinct logical phases, orchestrated by `main.py`:
+
+1.  **Phase 1 (Standard User Context):** Performs network validation (SMB), credentials check (LDAP), and vulnerability scanning (AS-REP/Kerberoasting). It identifies the "Path to Power".
+    
+2.  **Phase 2 (Elevated Context):** Simulates the post-exploitation phase. Using compromised high-privilege credentials, it executes the DCSync attack to achieve Domain Dominance.
+
+
 ---
 
 ## 🛠️ Architecture & Technical Notes
@@ -141,18 +170,22 @@ Replace wordlist.txt with your preferred wordlist.
 
 📁 Project Structure
 plaintext
-Copy code
+Copy code                 
 identity_harvester/
-├── main.py                     # Orchestrator (entry point)
+├── main.py                     # Orchestrator (entry point - Multi-phase execution)
+├── .gitignore                  # Security & OpSec configuration
 ├── modules/
 │   ├── interface.py            # Abstract base class / module contract
 │   ├── smb_check.py            # Network reachability checks (SMB)
-│   ├── ldap_bind.py            # LDAP authentication
-│   ├── asrep_scanner.py        # Recon module A (AS-REP vulnerable users)
-│   ├── asrep_attack.py         # Attack module A (AS-REP roasting)
-│   ├── kerberoast_scanner.py   # Recon module B (SPN / service accounts)
-│   └── kerberoast_attack.py    # Attack module B (Kerberoasting)
+│   ├── ldap_bind.py            # LDAP authentication & credentials validation
+│   ├── asrep_scanner.py        # Recon Module A: AS-REP vulnerable users scanner
+│   ├── asrep_attack.py         # Attack Module A: AS-REP Roasting (Force RC4)
+│   ├── kerberoast_scanner.py   # Recon Module B: SPN / Service Account enumeration
+│   ├── kerberoast_attack.py    # Attack Module B: Kerberoasting (TGS extraction)
+│   ├── admin_scanner.py        # Recon Module C: Domain Admin Hunter (Recursive & Dynamic)
+│   └── dcsync_attack.py        # Attack Module C: DCSync (SecretsDump / Golden Ticket)
 └── README.md                   # Documentation
+
 ⚠️ Disclaimer
 This tool was developed for educational purposes and for building a cybersecurity portfolio.
 
